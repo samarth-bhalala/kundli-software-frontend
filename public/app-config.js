@@ -1,0 +1,3 @@
+window.bhalalaAppConfig = {
+  apiBaseUrl: '/api',
+};

@@ -1,0 +1,248 @@
+<div class="site-shell" [attr.lang]="language">
+  <header class="topbar">
+    <button class="brand shop-brand" type="button" (click)="showHome()" aria-label="Bhalala Traders home">
+      <span class="brand-mark" aria-hidden="true">BT</span>
+      <span class="brand-copy"><strong>Bhalala Traders</strong><small>{{ copy.brandTagline }}</small></span>
+    </button>
+    <nav class="top-nav" aria-label="Main navigation">
+      @if (screen === 'admin' || screen === 'customer') {
+        <span class="signed-in">{{ screen === 'admin' ? copy.adminEyebrow : copy.customerAccount }}</span>
+        <button class="nav-link" type="button" (click)="logout()">{{ copy.signOut }}</button>
+      } @else {
+        <button class="nav-link" type="button" (click)="showCustomerLogin()">{{ copy.ordersNav }}</button>
+      }
+      <label class="language-picker"><span>{{ copy.changeLanguage }}</span><select [ngModel]="language" (ngModelChange)="setLanguage($event)" name="language" [attr.aria-label]="copy.changeLanguage"><option value="gu">ગુજરાતી</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+    </nav>
+  </header>
+
+  @if (error) {
+    <div class="flash flash-error" role="alert">
+      <span>{{ error }}</span><button type="button" (click)="error = ''" aria-label="Dismiss error">×</button>
+    </div>
+  }
+  @if (notice) {
+    <div class="flash flash-success" role="status">
+      <span>{{ notice }}</span><button type="button" (click)="notice = ''" aria-label="Dismiss message">×</button>
+    </div>
+  }
+
+  @if (screen === 'home') {
+    <main>
+      <section class="shop-hero">
+        <div class="shop-hero-ribbon"><span>{{ copy.heroLocation }}</span><strong>{{ copy.heroPromise }}</strong></div>
+        <div class="shop-hero-content">
+          <div class="shop-hero-copy">
+            <span class="shop-kicker">{{ copy.heroKicker }}</span>
+            <h1>{{ copy.heroTitleFirst }}<br><em>{{ copy.heroTitleSecond }}</em></h1>
+            <p>{{ copy.heroDescription }}</p>
+            <div class="shop-hero-actions"><a class="shop-primary-link" href="#services">{{ copy.servicesLink }} <span>↓</span></a><a class="shop-secondary-link" href="#kundli">{{ copy.kundliLink }} <span>↗</span></a></div>
+            <div class="shop-contact-actions"><a class="shop-call-link" [href]="'tel:+91' + shopPhone"><span aria-hidden="true">☎</span>{{ copy.callUs }} <strong>+91 {{ shopPhone }}</strong></a><a class="shop-wa-link" [href]="'https://wa.me/' + shopWhatsApp" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span>{{ copy.whatsappUs }}</a></div>
+            <div class="shop-address"><span class="address-pin">⌖</span><span><strong>Bhalala Traders</strong><small>{{ copy.footerAddress }}</small></span></div>
+          </div>
+          <aside class="shop-poster" aria-label="Bhalala Traders services">
+            <div class="shop-poster-head"><span>Bhalala Traders</span><strong>{{ copy.servicesTitleFirst }}<br>{{ copy.servicesTitleSecond }}</strong></div>
+            <div class="shop-poster-grid">
+              @for (service of copy.services; track service.subtitle) {
+                <div><span class="poster-icon" [class.icon-blue]="$index === 0" [class.icon-red]="$index === 1" [class.icon-green]="$index === 2" [class.icon-purple]="$index === 3">0{{ $index + 1 }}</span><strong>{{ service.title }}</strong><small>{{ service.subtitle }}</small></div>
+              }
+            </div>
+            <div class="shop-poster-foot">{{ copy.heroPromise }}</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="service-section" id="services">
+        <div class="shop-section-heading"><div><span class="shop-kicker">{{ copy.servicesEyebrow }}</span><h2>{{ copy.servicesTitleFirst }}<br><em>{{ copy.servicesTitleSecond }}</em></h2></div><p>{{ copy.servicesDescription }}</p></div>
+        <div class="service-grid">
+          @for (service of copy.services; track service.subtitle) {
+            <article class="service-card" [class.service-blue]="$index === 0" [class.service-red]="$index === 1" [class.service-yellow]="$index === 2" [class.service-green]="$index === 3"><span class="service-index">0{{ $index + 1 }}</span><span class="service-symbol">0{{ $index + 1 }}</span><h3>{{ service.title }}</h3><p>{{ service.subtitle }}</p><ul>@for (item of service.items; track item) { <li>{{ item }}</li> }</ul>@if ($index === 3) { <a href="#kundli" class="service-link">{{ copy.kundliLink }} <span>→</span></a> }</article>
+          }
+        </div>
+      </section>
+
+      <section class="shop-promise"><span class="promise-stamp">BT</span><div><span class="shop-kicker">{{ copy.promiseEyebrow }}</span><h2>{{ copy.promiseTitle }}</h2></div><p>{{ copy.promiseDescription }}</p></section>
+
+      <section class="order-section shop-kundli-section" id="kundli">
+        <div class="section-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> {{ copy.orderEyebrow }}</div><h2>{{ copy.orderTitleFirst }}<br>{{ copy.orderTitleSecond }}</h2></div>
+          <p>{{ copy.orderDescription }}</p>
+        </div>
+        <div class="order-layout">
+          <form class="order-card" (ngSubmit)="submitOrder()" #orderFormRef="ngForm">
+            <div class="form-heading"><span class="step-number">01</span><div><h3>{{ copy.birthDetails }}</h3><p>{{ copy.birthHint }}</p></div></div>
+            <div class="field-grid">
+              <label class="field field-wide">{{ copy.fullName }}<input name="name" [(ngModel)]="orderForm.name" autocomplete="name" [placeholder]="copy.namePlaceholder" required maxlength="100"></label>
+              <label class="field">{{ copy.dateOfBirth }}<input name="dateOfBirth" [(ngModel)]="orderForm.dateOfBirth" type="date" [max]="dateToday" required></label>
+              <label class="field">{{ copy.timeOfBirth }}<input name="timeOfBirth" [(ngModel)]="orderForm.timeOfBirth" type="time" required><small>{{ copy.birthTimeHint }}</small></label>
+              <label class="field">{{ copy.gender }}<select name="gender" [(ngModel)]="orderForm.gender" required><option value="" disabled>{{ copy.selectGender }}</option><option value="Female">{{ copy.genderFemale }}</option><option value="Male">{{ copy.genderMale }}</option><option value="Other">{{ copy.genderOther }}</option><option value="Prefer not to say">{{ copy.genderPreferNot }}</option></select></label>
+              <label class="field">{{ copy.city }}<input name="birthCity" [(ngModel)]="orderForm.birthCity" [placeholder]="copy.cityPlaceholder" required maxlength="100"></label>
+              <label class="field">{{ copy.state }}<input name="birthState" [(ngModel)]="orderForm.birthState" [placeholder]="copy.statePlaceholder" required maxlength="100"></label>
+              <label class="field">{{ copy.country }}<input name="birthCountry" [(ngModel)]="orderForm.birthCountry" required maxlength="100"></label>
+            </div>
+            <div class="form-heading contact-heading"><span class="step-number">02</span><div><h3>{{ copy.contactDetails }}</h3><p>{{ copy.contactHint }}</p></div></div>
+            <div class="field-grid contact-grid">
+              <label class="field">{{ copy.email }}<input name="customerEmail" [(ngModel)]="orderForm.customerEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+              <label class="field">{{ copy.whatsappNumber }}<input name="customerWhatsApp" [(ngModel)]="orderForm.customerWhatsApp" type="tel" autocomplete="tel" placeholder="+91 99989 60416" required></label>
+            </div>
+            <label class="consent"><input name="consentGiven" [(ngModel)]="orderForm.consentGiven" type="checkbox" required><span>{{ copy.consent }}</span></label>
+            <button class="primary-button submit-button" type="submit" [disabled]="orderFormRef.invalid || submittingOrder || !selectedProductId">
+              @if (submittingOrder) { {{ copy.preparingPayment }} } @else { {{ copy.payNow }} <span aria-hidden="true">↗</span> }
+            </button>
+            <div class="secure-note"><span aria-hidden="true">◇</span> {{ copy.securePayment }}</div>
+          </form>
+
+          <aside class="package-column">
+            <div class="package-intro"><span class="eyebrow">{{ copy.packagesEyebrow }}</span><p>{{ copy.packagesHint }}</p></div>
+            @if (loadingProducts) {
+              <div class="package-empty">{{ copy.loadingPackages }}</div>
+            } @else if (products.length === 0) {
+              <div class="package-empty"><span class="empty-star">✳</span><h3>{{ copy.noPackagesTitle }}</h3><p>{{ copy.noPackagesText }}</p><a class="service-link" [href]="'tel:+91' + shopPhone">{{ copy.visitShop }} · +91 {{ shopPhone }}</a></div>
+            } @else {
+              @for (product of products; track product.id) {
+                <button class="package-card" [class.package-selected]="selectedProductId === product.id" type="button" (click)="selectedProductId = product.id">
+                  <span class="package-topline"><span class="package-dot"></span> {{ copy.packageTag }}</span>
+                  <span class="package-name">{{ product.name }}</span>
+                  <span class="package-description">{{ product.description || copy.packageDescription }}</span>
+                  <span class="package-price">{{ formatPrice(product.pricePaise) }}</span>
+                  <span class="package-check" aria-hidden="true">{{ selectedProductId === product.id ? '✓' : '+' }}</span>
+                </button>
+              }
+            }
+            @if (orderPublicId) {
+              <div class="order-confirm-card"><span>{{ copy.orderId }}</span><strong>{{ orderPublicId }}</strong><button class="text-link" type="button" (click)="customerLogin.email = customerEmail; showCustomerLogin()">{{ copy.checkOrder }} <span>→</span></button></div>
+            }
+            <div class="promise-card"><span class="promise-icon">BT</span><div><strong>{{ copy.kundliPromiseTitle }}</strong><p>{{ copy.kundliPromiseText }}</p></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="shop-contact-strip"><div><span>Bhalala Traders</span><strong>{{ copy.footerAddress }}</strong></div><span>{{ copy.footerLine }}</span><a [href]="'tel:+91' + shopPhone">{{ copy.callUs }} · +91 {{ shopPhone }}</a></section>
+    </main>
+  }
+
+  @if (screen === 'admin-login' || screen === 'customer-login') {
+    <main class="auth-page">
+      <div class="auth-decoration"><span>✳</span><i>✧</i><b>·</b></div>
+      <section class="auth-card">
+        @if (screen === 'admin-login') {
+          <div class="eyebrow"><span class="eyebrow-line"></span> {{ copy.adminEyebrow }}</div>
+          <h1>{{ copy.adminWelcome }}</h1>
+          <p class="auth-description">{{ copy.adminDescription }}</p>
+          <form (ngSubmit)="loginAdmin()" #adminFormRef="ngForm">
+            <label class="field">{{ copy.username }}<input name="username" [(ngModel)]="adminLogin.username" autocomplete="username" required></label>
+            <label class="field">{{ copy.password }}<input name="password" [(ngModel)]="adminLogin.password" type="password" autocomplete="current-password" required></label>
+            <button class="primary-button submit-button" type="submit" [disabled]="adminFormRef.invalid || loadingAdmin">{{ loadingAdmin ? copy.signingIn : copy.signIn }} <span>→</span></button>
+          </form>
+        } @else {
+          <div class="eyebrow"><span class="eyebrow-line"></span> {{ copy.customerEyebrow }}</div>
+          <h1>{{ copy.customerWelcome }}</h1>
+          <p class="auth-description">{{ copy.customerDescription }}</p>
+          @if (!customerCodeSent) {
+            <form (ngSubmit)="requestCustomerCode()" #customerFormRef="ngForm">
+              <label class="field">{{ copy.email }}<input name="email" [(ngModel)]="customerLogin.email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+              <button class="primary-button submit-button" type="submit" [disabled]="customerFormRef.invalid || loadingCustomer">{{ loadingCustomer ? copy.sendingCode : copy.sendCode }} <span>→</span></button>
+            </form>
+          } @else {
+            <form (ngSubmit)="verifyCustomerCode()" #customerCodeFormRef="ngForm">
+              <label class="field">{{ copy.email }}<input name="email" [(ngModel)]="customerLogin.email" type="email" autocomplete="email" required></label>
+              <label class="field">{{ copy.codeLabel }}<input name="code" [(ngModel)]="customerLogin.code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>
+              <button class="primary-button submit-button" type="submit" [disabled]="customerCodeFormRef.invalid || loadingCustomer">{{ loadingCustomer ? copy.verifyingCode : copy.verifyCode }} <span>→</span></button>
+              <button class="back-link" type="button" [disabled]="loadingCustomer" (click)="requestCustomerCode()">{{ copy.resendCode }}</button>
+            </form>
+          }
+        }
+        <button class="back-link" type="button" (click)="showHome()">{{ copy.backHome }}</button>
+      </section>
+    </main>
+  }
+
+  @if (screen === 'customer') {
+    <main class="portal-page">
+      <div class="portal-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> {{ copy.customerPortalEyebrow }}</div><h1>{{ copy.customerPortalTitle }}</h1></div><p>{{ copy.customerPortalDescription }}</p></div>
+      @if (loadingCustomer) { <div class="loading-panel">{{ copy.loadingOrders }}</div> }
+      @else if (customerOrders.length === 0) { <div class="empty-panel"><span>✳</span><h2>{{ copy.noReadings }}</h2><p>{{ copy.noReadingsDescription }}</p><button class="primary-button" type="button" (click)="showHome()">{{ copy.servicesLink }} →</button></div> }
+      @else {
+        <div class="customer-orders">
+          @for (order of customerOrders; track order.publicId) {
+            <article class="customer-order-card">
+              <div class="customer-order-icon">ॐ</div>
+              <div class="customer-order-main"><span class="order-label">{{ copy.orderType }} · {{ shortId(order.publicId) }}</span><h2>{{ copy.packagesEyebrow }}</h2><p>{{ copy.placed }} {{ formatDate(order.createdAt) }} <span>·</span> {{ formatPrice(order.amount) }}</p></div>
+              <div class="order-statuses"><span class="status-pill" [class.status-paid]="order.paymentStatus === 'Paid'">{{ formatStatus(order.paymentStatus) }}</span><span class="status-pill" [class.status-sent]="order.deliveryStatus === 'Sent'">{{ order.deliveryStatus === 'Sent' ? copy.delivered : copy.preparing }}</span></div>
+              @if (order.paymentStatus === 'Paid' && order.pdfFileName) {
+                <button class="download-button" type="button" [disabled]="downloadingId === order.publicId" (click)="downloadPdf(order)">{{ downloadingId === order.publicId ? copy.downloading : copy.download }} ↓</button>
+              } @else {
+                <span class="awaiting-note">{{ copy.preparing }}</span>
+              }
+            </article>
+          }
+        </div>
+      }
+    </main>
+  }
+
+  @if (screen === 'admin') {
+    <main class="admin-page">
+      <div class="portal-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> {{ copy.adminPortalEyebrow }}</div><h1>{{ copy.adminPortalTitle }}</h1></div><p>{{ copy.adminPortalDescription }}</p></div>
+      @if (loadingAdmin && adminOrders.length === 0) { <div class="loading-panel">{{ copy.loadingOrders }}</div> }
+      @else {
+        <div class="metric-grid">
+          <article class="metric-card"><span>{{ copy.allOrders }}</span><strong>{{ adminOrders.length }}</strong><small>{{ copy.allOrdersNote }}</small></article>
+          <article class="metric-card"><span>{{ copy.paidOrders }}</span><strong>{{ paidOrdersCount }}</strong><small>{{ copy.paidOrdersNote }}</small></article>
+          <article class="metric-card"><span>{{ copy.awaitingDelivery }}</span><strong>{{ waitingDeliveryCount }}</strong><small>{{ copy.awaitingDeliveryNote }}</small></article>
+          <article class="metric-card"><span>{{ copy.livePackages }}</span><strong>{{ activeProductsCount }}</strong><small>{{ copy.livePackagesNote }}</small></article>
+        </div>
+
+        <section class="admin-section">
+          <div class="admin-section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> {{ copy.customerOrders }}</div><h2>{{ copy.ordersTitle }}</h2></div><button class="refresh-button" type="button" (click)="loadAdminData()">{{ copy.refresh }}</button></div>
+          @if (adminOrders.length === 0) { <div class="empty-panel compact-empty"><span>✳</span><h2>{{ copy.emptyOrdersTitle }}</h2><p>{{ copy.emptyOrdersText }}</p></div> }
+          @else {
+            <div class="table-wrap"><table class="orders-table"><thead><tr><th>{{ copy.orderColumn }}</th><th>{{ copy.customerColumn }}</th><th>{{ copy.birthColumn }}</th><th>{{ copy.paymentColumn }}</th><th>{{ copy.deliveryColumn }}</th><th>{{ copy.actionColumn }}</th></tr></thead><tbody>
+              @for (order of adminOrders; track order.id) {
+                <tr>
+                  <td><strong>#{{ shortId(order.publicId) }}</strong><small class="full-order-id">{{ order.publicId }}</small><button class="copy-order-id" type="button" (click)="copyOrderId(order.publicId)">{{ copy.copyOrderId }}</button><small>{{ formatDate(order.createdAt) }}</small></td>
+                  <td><strong>{{ order.name }}</strong><small>{{ order.customerEmail }}</small><small>{{ order.customerWhatsApp }}</small></td>
+                  <td><strong>{{ order.dateOfBirth }} · {{ order.timeOfBirth.slice(0, 5) }}</strong><small>{{ order.birthCity }}, {{ order.birthState }}</small><small>{{ order.birthCountry }}</small></td>
+                  <td><strong>{{ formatPrice(order.amount) }}</strong><span class="status-pill" [class.status-paid]="order.paymentStatus === 'Paid'">{{ formatStatus(order.paymentStatus) }}</span></td>
+                  <td><span class="status-pill" [class.status-sent]="order.deliveryStatus === 'Sent'">{{ formatStatus(order.deliveryStatus) }}</span>@if (order.hasPdf) { <small class="pdf-attached">{{ copy.pdfAttached }}</small> }</td>
+                  <td><div class="action-stack">
+                    @if (order.paymentStatus === 'Paid' && order.hasPdf) {
+                      <div class="pdf-action-stack">
+                        <label class="upload-button">{{ uploadingPdfOrderId === order.id ? copy.uploadingPdf : copy.replacePdf }}<input type="file" accept="application/pdf,.pdf" [disabled]="uploadingPdfOrderId !== null || deletingPdfOrderId !== null" (change)="onPdfSelected(order, $event)"></label>
+                        <button class="delete-pdf-button" type="button" [disabled]="uploadingPdfOrderId !== null || deletingPdfOrderId !== null" (click)="deletePdf(order)">{{ deletingPdfOrderId === order.id ? copy.deletingPdf : copy.deletePdf }}</button>
+                        @if (order.deliveryStatus !== 'Sent') { <button class="table-action" type="button" (click)="markSent(order)">{{ copy.markSent }}</button> }
+                      </div>
+                    } @else if (order.paymentStatus === 'Paid') {
+                      <label class="upload-button">{{ uploadingPdfOrderId === order.id ? copy.uploadingPdf : copy.uploadPdf }}<input type="file" accept="application/pdf,.pdf" [disabled]="uploadingPdfOrderId !== null || deletingPdfOrderId !== null" (change)="onPdfSelected(order, $event)"></label>
+                    } @else if (order.deliveryStatus === 'Sent') { <span class="sent-label">{{ copy.complete }}</span> }
+                    @else { <span class="pending-label">{{ copy.awaitingPayment }}</span> }
+                  </div></td>
+                </tr>
+              }
+            </tbody></table></div>
+          }
+        </section>
+
+        <section class="admin-section products-admin-section">
+          <div class="admin-section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> {{ copy.packagesAdminEyebrow }}</div><h2>{{ copy.packagesTitle }}</h2></div></div>
+          <div class="products-layout">
+            <form class="product-form" (ngSubmit)="saveProduct()" #productFormRef="ngForm">
+              <h3>{{ editingProductId ? copy.editPackage : copy.addPackage }}</h3>
+              <label class="field">{{ copy.packageName }}<input name="productName" [(ngModel)]="productForm.name" required maxlength="100"></label>
+              <label class="field">{{ copy.packageDetails }}<textarea name="productDescription" [(ngModel)]="productForm.description" rows="3"></textarea></label>
+              <label class="field">{{ copy.packagePrice }}<input name="priceRupees" [(ngModel)]="productForm.priceRupees" type="number" min="1" step="1" required></label>
+              <label class="toggle-line"><input name="isActive" [(ngModel)]="productForm.isActive" type="checkbox"><span>{{ copy.available }}</span></label>
+              <div class="product-form-actions"><button class="primary-button" type="submit" [disabled]="productFormRef.invalid || savingProduct">{{ savingProduct ? copy.saving : editingProductId ? copy.saveChanges : copy.createPackage }}</button>@if (editingProductId) { <button class="back-link" type="button" (click)="resetProductForm()">{{ copy.cancel }}</button> }</div>
+            </form>
+            <div class="admin-products">
+              @for (product of adminProducts; track product.id) {
+                <article class="admin-product-row"><span class="product-symbol">✳</span><div class="admin-product-copy"><strong>{{ product.name }}</strong><small>{{ product.description || copy.packageDescription }}</small></div><strong class="admin-product-price">{{ formatPrice(product.pricePaise) }}</strong><span class="product-live" [class.product-inactive]="!product.isActive">{{ product.isActive ? copy.live : copy.hidden }}</span><button class="icon-action" type="button" (click)="editProduct(product)" [attr.aria-label]="copy.editPackage + ' ' + product.name">✎</button><button class="icon-action danger-action" type="button" (click)="deleteProduct(product)" [attr.aria-label]="copy.delete">×</button></article>
+              } @empty { <div class="package-empty admin-package-empty"><span class="empty-star">✳</span><h3>{{ copy.startPackagesTitle }}</h3><p>{{ copy.startPackagesText }}</p></div> }
+            </div>
+          </div>
+        </section>
+      }
+    </main>
+  }
+
+  <footer class="footer"><button class="brand footer-brand shop-brand" type="button" (click)="showHome()"><span class="brand-mark" aria-hidden="true">BT</span><span class="brand-copy"><strong>Bhalala Traders</strong><small>{{ copy.footerAddress }}</small></span></button><span>{{ copy.footerLine }}</span><button class="footer-link" type="button" (click)="showCustomerLogin()">{{ copy.footerAccount }}</button></footer>
+</div>

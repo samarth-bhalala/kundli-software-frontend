@@ -1,0 +1,19 @@
+@use './app/app';
+@use './app/business-theme';
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap');
+
+:root {
+  color-scheme: light;
+  --ink: #142b76;
+  --copper: #e6232e;
+  --muted: #68718b;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Noto Sans Gujarati', 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f5f7ff; color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #e6232e; outline-offset: 3px; }
+::selection { background: #ffe532; color: #142b76; }
